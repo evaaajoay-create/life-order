@@ -1,0 +1,17 @@
+{
+  "name": "生活秩序记录",
+  "short_name": "生活秩序",
+  "description": "记录状态，慢慢找回生活的掌控感。",
+  "lang": "zh-CN",
+  "start_url": "./life_order_tracker.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1eb",
+  "theme_color": "#f4f1eb",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
