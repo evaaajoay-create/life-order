@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1eb">
+<title>生活秩序记录</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="生活秩序">
+<meta name="application-name" content="生活秩序记录">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#f4f1eb;--card:#fffdf9;--ink:#30342f;--muted:#777d73;--line:#e8e3d9;--green:#657c69;--green2:#e8eee6;--peach:#f4e8df;--shadow:0 8px 24px rgba(55,60,48,.06)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;line-height:1.5}
+.wrap{max-width:720px;margin:auto;padding:18px 15px 48px}
+header{padding:20px 4px 16px} h1{font-size:27px;letter-spacing:.02em;margin:0 0 5px;font-weight:700} .sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:7px;margin:12px 0 16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:3}
+button,.tab{border:0;border-radius:12px;padding:11px 14px;font:inherit;cursor:pointer}
+.tab{background:#e9e6de;color:#656b62;flex:1;font-size:14px}.tab.active{background:var(--green);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 4px} .hint{font-size:12px;color:var(--muted);margin:0 0 13px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:11px 12px;font:inherit;color:var(--ink);font-size:14px}
+textarea{min-height:68px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.metric{padding:10px 0 5px;border-bottom:1px solid var(--line)}
+.metric-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.metric-head label{margin:0;font-weight:600}
+.score{color:var(--green);font-weight:700;font-size:14px;min-width:35px;text-align:right}
+input[type=range]{padding:0;border:0;accent-color:var(--green);margin:10px 0 0;background:transparent}
+.scale{display:flex;justify-content:space-between;color:#9a9d95;font-size:10px;margin-top:-2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--green);color:white;font-weight:650;flex:1}
+.secondary{background:var(--green2);color:#526653}
+.danger{background:#f5e7e2;color:#8d5144}
+.small{font-size:12px;color:var(--muted)}
+.entry{padding:13px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}
+.entry-top{display:flex;justify-content:space-between;gap:10px;font-weight:650}.pill{font-size:11px;color:#526653;background:var(--green2);padding:3px 8px;border-radius:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#f5f3ed;border-radius:12px;padding:10px}.stat b{display:block;font-size:21px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+.hidden{display:none!important}
+.notice{background:var(--peach);padding:12px 14px;border-radius:13px;font-size:12px;color:#765b4d;margin:12px 0}
+footer{text-align:center;color:#999d94;font-size:11px;padding:18px 0}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:15px}.wrap{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>生活秩序记录</h1>
+<div class="sub">不是自律考核表。记录状态，慢慢找回生活的掌控感。</div>
+</header>
+<div class="tabs">
+<button class="tab active" data-tab="daily">每日记录</button>
+<button class="tab" data-tab="review">周 / 月总结</button>
+<button class="tab" data-tab="data">记录管理</button>
+</div>
+
+<section id="daily">
+<div class="card">
+<h2>今天怎么样？</h2>
+<p class="hint">1 = 很差，5 = 很好。食物噪音分数越高，代表越少受到食物念头干扰。可以跳过不想填的项目。</p>
+<label for="date">日期</label><input id="date" type="date">
+<div class="grid" id="metrics"></div>
+</div>
+<div class="card">
+<h2>今天的三件小事</h2><p class="hint">写几个关键词就好，不需要写成日记。</p>
+<label>今日完成</label><textarea id="done" placeholder="今天做成的一件小事……"></textarea>
+<label style="margin-top:12px">今日快乐</label><textarea id="joy" placeholder="哪怕只是一个瞬间……"></textarea>
+<label style="margin-top:12px">今日困扰</label><textarea id="trouble" placeholder="今天最影响我的事情……"></textarea>
+</div>
+<div class="card">
+<h2>药物与身体观察</h2><p class="hint">按医生方案记录；这里不提供用药或剂量建议。</p>
+<div class="row">
+<div><label>药物 / 剂量</label><input id="med" placeholder="例如：药名、剂量"></div>
+<div><label>是否按医嘱使用</label><select id="taken"><option value="">未填写</option><option>是</option><option>否</option><option>不适用</option></select></div>
+</div>
+<label style="margin-top:12px">身体反应 / 不适</label><textarea id="symptoms" placeholder="例如：恶心、腹痛、便秘、精神变化……"></textarea>
+<label style="margin-top:12px">其他备注</label><textarea id="notes" placeholder="任何想留给未来自己的信息……"></textarea>
+<div class="actions"><button class="primary" id="save">保存今天</button><button class="secondary" id="clear">清空本页</button></div>
+<div class="small" id="saveMsg" style="margin-top:9px">数据保存在当前浏览器的本机存储中。</div>
+</div>
+<div class="card"><h2>最近记录</h2><div id="recent" class="small">还没有记录。</div></div>
+</section>
+
+<section id="review" class="hidden">
+<div class="card">
+<h2>周总结</h2><p class="hint">选择一周，查看平均状态与回顾提示。</p>
+<label>选择本周任意日期</label><input id="weekDate" type="date">
+<div id="weekStats"></div>
+<div style="margin-top:14px"><label>本周最有秩序的一天</label><input id="wBest" placeholder="日期或简单描述"></div>
+<div style="margin-top:12px"><label>本周最困难的一天</label><input id="wHard" placeholder="日期或简单描述"></div>
+<div style="margin-top:12px"><label>本周让我开心的事情</label><textarea id="wJoy"></textarea></div>
+<div style="margin-top:12px"><label>下周最想改善的一件事</label><textarea id="wNext"></textarea></div>
+<button class="primary" id="saveWeek" style="width:100%;margin-top:12px">保存周总结</button>
+</div>
+<div class="card">
+<h2>月度复盘</h2><p class="hint">选择月份，看看趋势，不用追求每项都变好。</p>
+<label>选择月份</label><input id="monthDate" type="month">
+<div id="monthStats"></div>
+<label style="margin-top:14px">这个月，我重新喜欢上了什么？</label><textarea id="mLike"></textarea>
+<label style="margin-top:12px">我在哪些事情上找回了掌控感？</label><textarea id="mControl"></textarea>
+<label style="margin-top:12px">哪些事情仍然在消耗我？</label><textarea id="mDrain"></textarea>
+<label style="margin-top:12px">下个月，我最希望生活发生什么变化？</label><textarea id="mHope"></textarea>
+<button class="primary" id="saveMonth" style="width:100%;margin-top:12px">保存月度复盘</button>
+</div>
+</section>
+
+<section id="data" class="hidden">
+<div class="card">
+<h2>数据管理</h2>
+<p class="hint">记录默认只保存在当前浏览器/设备，不会自动同步到其他设备。建议定期导出备份。</p>
+<div class="actions"><button class="primary" id="exportJson">导出全部备份</button><button class="secondary" id="exportCsv">导出每日记录 CSV</button></div>
+<label style="margin-top:16px">导入备份文件（JSON）</label><input type="file" id="importFile" accept=".json,application/json">
+<div class="notice">如果清理浏览器数据、换浏览器或换设备，本机记录可能丢失。请定期导出备份。</div>
+<div class="actions"><button class="danger" id="deleteAll">删除本机全部记录</button></div>
+</div>
+</section>
+<footer>给生活留一点余地。状态不好的一天，也值得被如实记录。</footer>
+</div>
+<script>
+const metricDefs=[
+['sleep','睡眠质量'],['energy','精神能量'],['mood','情绪稳定'],['noise','食物噪音（反向评分）'],['order','生活秩序'],['interest','兴趣热情']
+];
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+let db=JSON.parse(localStorage.getItem('lifeOrderDB')||'{"days":{},"weeks":{},"months":{}}');
+function persist(){localStorage.setItem('lifeOrderDB',JSON.stringify(db))}
+function buildMetrics(){
+ $('metrics').innerHTML=metricDefs.map(([k,n])=>`<div class="metric"><div class="metric-head"><label>${n}</label><span class="score" id="${k}Val">—</span></div><input type="range" min="1" max="5" step="1" value="3" id="${k}" aria-label="${n}"><div class="scale"><span>1 较差</span><span>5 很好</span></div></div>`).join('');
+ metricDefs.forEach(([k])=>$(k).addEventListener('input',()=>$(k+'Val').textContent=$(k).value));
+}
+function getForm(){
+ let o={date:$('date').value,ratings:{},done:$('done').value,joy:$('joy').value,trouble:$('trouble').value,med:$('med').value,taken:$('taken').value,symptoms:$('symptoms').value,notes:$('notes').value};
+ metricDefs.forEach(([k])=>{o.ratings[k]=$(k).value});return o;
+}
+function fillForm(o){
+ metricDefs.forEach(([k])=>{let v=o?.ratings?.[k]||'';$(k).value=v||3;$(k+'Val').textContent=v||'—'});
+ ['done','joy','trouble','med','taken','symptoms','notes'].forEach(k=>$(k).value=o?.[k]||'');
+}
+function loadDate(){let d=$('date').value;fillForm(db.days[d]);}
+buildMetrics();$('date').value=today();$('weekDate').value=today();$('monthDate').value=today().slice(0,7);loadDate();
+$('date').addEventListener('change',loadDate);
+$('save').onclick=()=>{let o=getForm();if(!o.date)return;db.days[o.date]=o;persist();$('saveMsg').textContent='已保存：'+o.date+'。你可以随时回来修改。';renderRecent();renderStats()};
+$('clear').onclick=()=>{if(confirm('清空当前页面内容？已保存的记录不会删除。'))fillForm(null)};
+function renderRecent(){
+ let arr=Object.values(db.days).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ $('recent').innerHTML=arr.length?arr.map(o=>`<div class="entry"><div class="entry-top"><span>${o.date}</span><span class="pill">秩序 ${o.ratings.order||'—'}/5</span></div><div class="small">能量 ${o.ratings.energy||'—'} · 情绪 ${o.ratings.mood||'—'} · 食物噪音 ${o.ratings.noise||'—'} · 兴趣 ${o.ratings.interest||'—'}</div>${o.joy?`<div class="small">快乐：${escapeHtml(o.joy)}</div>`:''}</div>`).join(''):'还没有记录。';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function average(records,key){let vals=records.map(x=>Number(x.ratings?.[key])).filter(x=>x>=1&&x<=5);return vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):'—'}
+function weekRange(date){let d=new Date(date+'T12:00:00');let day=(d.getDay()+6)%7;let start=new Date(d);start.setDate(d.getDate()-day);let end=new Date(start);end.setDate(start.getDate()+6);let fmt=x=>x.toLocaleDateString('en-CA');return [fmt(start),fmt(end)]}
+function recordsBetween(a,b){return Object.values(db.days).filter(x=>x.date>=a&&x.date<=b).sort((x,y)=>x.date.localeCompare(y.date))}
+function statsHtml(records){
+ if(!records.length)return '<p class="small">这个时间段还没有每日记录。</p>';
+ return `<div class="stats"><div class="stat"><b>${records.length}</b><span>记录天数</span></div><div class="stat"><b>${average(records,'energy')}</b><span>平均精神能量</span></div><div class="stat"><b>${average(records,'order')}</b><span>平均生活秩序</span></div><div class="stat"><b>${average(records,'mood')}</b><span>平均情绪稳定</span></div><div class="stat"><b>${average(records,'noise')}</b><span>平均食物噪音分</span></div><div class="stat"><b>${average(records,'interest')}</b><span>平均兴趣热情</span></div></div><p class="small" style="margin-top:12px">睡眠质量平均：${average(records,'sleep')} / 5。分数只用于观察，不是成绩。</p>`;
+}
+function renderStats(){
+ let [a,b]=weekRange($('weekDate').value||today());let wr=recordsBetween(a,b);$('weekStats').innerHTML=`<p class="small">${a} 至 ${b}</p>`+statsHtml(wr);
+ let m=$('monthDate').value||today().slice(0,7);let mr=recordsBetween(m+'-01',m+'-31');$('monthStats').innerHTML=statsHtml(mr);
+ let wk=db.weeks[a]||{};['wBest','wHard','wJoy','wNext'].forEach((k,i)=>$(k).value=wk[['best','hard','joy','next'][i]]||'');
+ let mo=db.months[m]||{};['mLike','mControl','mDrain','mHope'].forEach((k,i)=>$(k).value=mo[['like','control','drain','hope'][i]]||'');
+}
+$('weekDate').onchange=renderStats;$('monthDate').onchange=renderStats;
+$('saveWeek').onclick=()=>{let [a,b]=weekRange($('weekDate').value);db.weeks[a]={best:$('wBest').value,hard:$('wHard').value,joy:$('wJoy').value,next:$('wNext').value,end:b};persist();alert('周总结已保存。')};
+$('saveMonth').onclick=()=>{let m=$('monthDate').value;db.months[m]={like:$('mLike').value,control:$('mControl').value,drain:$('mDrain').value,hope:$('mHope').value};persist();alert('月度复盘已保存。')};
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));['daily','review','data'].forEach(id=>$(id).classList.toggle('hidden',id!==btn.dataset.tab));if(btn.dataset.tab==='review')renderStats()});
+$('exportJson').onclick=()=>download('生活秩序记录备份.json',JSON.stringify(db,null,2),'application/json');
+$('exportCsv').onclick=()=>{let heads=['date',...metricDefs.map(x=>x[0]),'done','joy','trouble','med','taken','symptoms','notes'];let rows=[heads,...Object.values(db.days).sort((a,b)=>a.date.localeCompare(b.date)).map(o=>[o.date,...metricDefs.map(x=>o.ratings?.[x[0]]||''),o.done,o.joy,o.trouble,o.med,o.taken,o.symptoms,o.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('每日记录.csv','\ufeff'+csv,'text/csv;charset=utf-8')};
+function download(name,data,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.days)throw Error();if(confirm('导入会合并备份中的记录，日期相同的记录将以备份为准。继续吗？')){db={days:{...db.days,...x.days},weeks:{...db.weeks,...(x.weeks||{})},months:{...db.months,...(x.months||{})}};persist();loadDate();renderRecent();renderStats();alert('导入成功。')}}catch(err){alert('文件无法识别，请选择本应用导出的 JSON 备份。')}e.target.value=''};
+$('deleteAll').onclick=()=>{if(confirm('确定删除本机保存的全部记录吗？建议先导出备份。')){db={days:{},weeks:{},months:{}};persist();fillForm(null);renderRecent();renderStats();alert('本机记录已删除。')}};
+renderRecent();renderStats();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body></html>
