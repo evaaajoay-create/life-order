@@ -47,6 +47,24 @@ input[type=range]{padding:0;border:0;accent-color:var(--green);margin:10px 0 0;b
 .notice{background:var(--peach);padding:12px 14px;border-radius:13px;font-size:12px;color:#765b4d;margin:12px 0}
 footer{text-align:center;color:#999d94;font-size:11px;padding:18px 0}
 @media(max-width:430px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:15px}.wrap{padding-left:12px;padding-right:12px}}
+/* 体重与饮食 */
+.sub-list{margin-top:12px}
+.subitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.subitem:last-child{border:0}
+.subitem input{width:auto;padding:6px 8px;font-size:13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.subitem input[type=time]{width:90px}
+.subitem .num{width:72px}
+.subitem .meal{flex:1;min-width:0}
+.subitem .kg{font-size:13px;color:var(--muted)}
+.subitem .del{border:0;background:#f5e7e2;color:#8d5144;font-size:12px;padding:6px 10px;border-radius:9px;cursor:pointer}
+/* 折线图 */
+.chart-block{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.chart-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.chart-stats b{color:var(--ink)}
+.chart-info{font-size:12px;color:var(--muted);margin-top:8px;min-height:16px}
+.weight-svg{width:100%;height:auto;display:block}
+.chart-detail{margin-top:10px;max-height:190px;overflow:auto;font-size:12px;color:var(--muted)}
+.chart-detail .drow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -85,6 +103,23 @@ footer{text-align:center;color:#999d94;font-size:11px;padding:18px 0}
 <div class="actions"><button class="primary" id="save">保存今天</button><button class="secondary" id="clear">清空本页</button></div>
 <div class="small" id="saveMsg" style="margin-top:9px">数据保存在当前浏览器的本机存储中。</div>
 </div>
+<div class="card">
+<h2>体重与饮食</h2>
+<p class="hint">每次记录会自动带上当时的时间（可修改）。体重单位：kg。记录后可在下方列表里直接改时间或数值。</p>
+<div class="row">
+<div><label>体重 (kg)</label><input id="weightVal" type="number" inputmode="decimal" step="0.1" min="0" placeholder="例如 62.5"></div>
+<div><label>时间</label><input id="weightTime" type="time"></div>
+</div>
+<div class="actions" style="margin-top:10px"><button class="secondary" id="addWeight" style="flex:1">记录体重</button></div>
+<div id="weightList" class="sub-list"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<div class="row">
+<div><label>饮食内容</label><input id="mealText" placeholder="例如：早餐 燕麦粥"></div>
+<div><label>时间</label><input id="mealTime" type="time"></div>
+</div>
+<div class="actions" style="margin-top:10px"><button class="secondary" id="addMeal" style="flex:1">记录饮食</button></div>
+<div id="mealList" class="sub-list"></div>
+</div>
 <div class="card"><h2>最近记录</h2><div id="recent" class="small">还没有记录。</div></div>
 </section>
 
@@ -93,6 +128,7 @@ footer{text-align:center;color:#999d94;font-size:11px;padding:18px 0}
 <h2>周总结</h2><p class="hint">选择一周，查看平均状态与回顾提示。</p>
 <label>选择本周任意日期</label><input id="weekDate" type="date">
 <div id="weekStats"></div>
+<div class="chart-block" id="weekWeightChart"></div>
 <div style="margin-top:14px"><label>本周最有秩序的一天</label><input id="wBest" placeholder="日期或简单描述"></div>
 <div style="margin-top:12px"><label>本周最困难的一天</label><input id="wHard" placeholder="日期或简单描述"></div>
 <div style="margin-top:12px"><label>本周让我开心的事情</label><textarea id="wJoy"></textarea></div>
@@ -103,6 +139,7 @@ footer{text-align:center;color:#999d94;font-size:11px;padding:18px 0}
 <h2>月度复盘</h2><p class="hint">选择月份，看看趋势，不用追求每项都变好。</p>
 <label>选择月份</label><input id="monthDate" type="month">
 <div id="monthStats"></div>
+<div class="chart-block" id="monthWeightChart"></div>
 <label style="margin-top:14px">这个月，我重新喜欢上了什么？</label><textarea id="mLike"></textarea>
 <label style="margin-top:12px">我在哪些事情上找回了掌控感？</label><textarea id="mControl"></textarea>
 <label style="margin-top:12px">哪些事情仍然在消耗我？</label><textarea id="mDrain"></textarea>
@@ -143,7 +180,7 @@ function fillForm(o){
  metricDefs.forEach(([k])=>{let v=o?.ratings?.[k]||'';$(k).value=v||3;$(k+'Val').textContent=v||'—'});
  ['done','joy','trouble','med','taken','symptoms','notes'].forEach(k=>$(k).value=o?.[k]||'');
 }
-function loadDate(){let d=$('date').value;fillForm(db.days[d]);}
+function loadDate(){let d=$('date').value;fillForm(db.days[d]);$('weightTime').value=nowHM();$('mealTime').value=nowHM();renderSubLists();}
 buildMetrics();$('date').value=today();$('weekDate').value=today();$('monthDate').value=today().slice(0,7);loadDate();
 $('date').addEventListener('change',loadDate);
 $('save').onclick=()=>{let o=getForm();if(!o.date)return;db.days[o.date]=o;persist();$('saveMsg').textContent='已保存：'+o.date+'。你可以随时回来修改。';renderRecent();renderStats()};
@@ -165,6 +202,8 @@ function renderStats(){
  let m=$('monthDate').value||today().slice(0,7);let mr=recordsBetween(m+'-01',m+'-31');$('monthStats').innerHTML=statsHtml(mr);
  let wk=db.weeks[a]||{};['wBest','wHard','wJoy','wNext'].forEach((k,i)=>$(k).value=wk[['best','hard','joy','next'][i]]||'');
  let mo=db.months[m]||{};['mLike','mControl','mDrain','mHope'].forEach((k,i)=>$(k).value=mo[['like','control','drain','hope'][i]]||'');
+ renderWeightChart('weekWeightChart',collectWeights(a,b));
+ renderWeightChart('monthWeightChart',collectWeights(m+'-01',m+'-31'));
 }
 $('weekDate').onchange=renderStats;$('monthDate').onchange=renderStats;
 $('saveWeek').onclick=()=>{let [a,b]=weekRange($('weekDate').value);db.weeks[a]={best:$('wBest').value,hard:$('wHard').value,joy:$('wJoy').value,next:$('wNext').value,end:b};persist();alert('周总结已保存。')};
@@ -175,6 +214,65 @@ $('exportCsv').onclick=()=>{let heads=['date',...metricDefs.map(x=>x[0]),'done',
 function download(name,data,type){let blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.days)throw Error();if(confirm('导入会合并备份中的记录，日期相同的记录将以备份为准。继续吗？')){db={days:{...db.days,...x.days},weeks:{...db.weeks,...(x.weeks||{})},months:{...db.months,...(x.months||{})}};persist();loadDate();renderRecent();renderStats();alert('导入成功。')}}catch(err){alert('文件无法识别，请选择本应用导出的 JSON 备份。')}e.target.value=''};
 $('deleteAll').onclick=()=>{if(confirm('确定删除本机保存的全部记录吗？建议先导出备份。')){db={days:{},weeks:{},months:{}};persist();fillForm(null);renderRecent();renderStats();alert('本机记录已删除。')}};
+// ===== 体重与饮食记录 =====
+function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function ensureDay(d){if(!db.days[d])db.days[d]={date:d,ratings:{},weights:[],meals:[]};return db.days[d]}
+function renderSubLists(){
+ const d=$('date').value,day=db.days[d]||{};
+ const w=day.weights||[],m=day.meals||[];
+ $('weightList').innerHTML=w.length?w.map((it,i)=>`<div class="subitem"><input type="time" value="${escapeHtml(it.time||'')}" data-k="weights" data-i="${i}" data-f="time"><input class="num" type="number" inputmode="decimal" step="0.1" value="${escapeHtml(it.value)}" data-k="weights" data-i="${i}" data-f="value"><span class="kg">kg</span><button class="del" data-k="weights" data-i="${i}">删除</button></div>`).join(''):'<p class="small">还没有体重记录。</p>';
+ $('mealList').innerHTML=m.length?m.map((it,i)=>`<div class="subitem"><input type="time" value="${escapeHtml(it.time||'')}" data-k="meals" data-i="${i}" data-f="time"><input class="meal" type="text" value="${escapeHtml(it.text||'')}" data-k="meals" data-i="${i}" data-f="text"><button class="del" data-k="meals" data-i="${i}">删除</button></div>`).join(''):'<p class="small">还没有饮食记录。</p>';
+}
+function subListChange(e){
+ const t=e.target;if(!t.dataset||!t.dataset.k)return;
+ const d=$('date').value,arr=ensureDay(d)[t.dataset.k],i=+t.dataset.i;if(!arr[i])return;
+ if(t.dataset.f==='value')arr[i].value=parseFloat(t.value)||0;else arr[i][t.dataset.f]=t.value;
+ persist();renderStats();
+}
+function subListClick(e){
+ const b=e.target.closest('.del');if(!b)return;
+ const arr=ensureDay($('date').value)[b.dataset.k];arr.splice(+b.dataset.i,1);
+ persist();renderSubLists();renderStats();
+}
+$('weightList').addEventListener('change',subListChange);$('mealList').addEventListener('change',subListChange);
+$('weightList').addEventListener('click',subListClick);$('mealList').addEventListener('click',subListClick);
+$('addWeight').onclick=()=>{
+ const d=$('date').value;if(!d)return;
+ const v=parseFloat($('weightVal').value);if(!(v>0)){alert('请先填写体重数值（kg）。');return}
+ const day=ensureDay(d);(day.weights=day.weights||[]).push({time:$('weightTime').value||nowHM(),value:Math.round(v*10)/10});
+ persist();$('weightVal').value='';$('weightTime').value=nowHM();renderSubLists();renderStats();
+};
+$('addMeal').onclick=()=>{
+ const d=$('date').value;if(!d)return;
+ const text=$('mealText').value.trim();if(!text){alert('请先填写饮食内容。');return}
+ const day=ensureDay(d);(day.meals=day.meals||[]).push({time:$('mealTime').value||nowHM(),text});
+ persist();$('mealText').value='';$('mealTime').value=nowHM();renderSubLists();renderStats();
+};
+// ===== 体重折线图 =====
+function collectWeights(a,b){
+ const pts=[];
+ Object.keys(db.days).forEach(d=>{if(d>=a&&d<=b){(db.days[d].weights||[]).forEach(w=>{const v=parseFloat(w.value);if(v>0)pts.push({date:d,time:w.time||'',value:v})})}});
+ pts.sort((x,y)=>(x.date+' '+x.time).localeCompare(y.date+' '+y.time));
+ return pts;
+}
+function renderWeightChart(id,pts){
+ const el=$(id);if(!el)return;
+ if(!pts.length){el.innerHTML='<p class="small">这个时间段还没有体重记录。</p>';return}
+ const vals=pts.map(p=>p.value),min=Math.min(...vals),max=Math.max(...vals),sum=vals.reduce((a,b)=>a+b,0),avg=sum/vals.length;
+ let maxIdx=0,minIdx=0;pts.forEach((p,i)=>{if(p.value>pts[maxIdx].value)maxIdx=i;if(p.value<pts[minIdx].value)minIdx=i});
+ const pad=(max-min)||1,yMin=min-pad*0.25,yMax=max+pad*0.25;
+ const W=320,H=200,L=40,R=14,T=18,B=30,pw=W-L-R,ph=H-T-B;
+ const X=i=>pts.length===1?L+pw/2:L+pw*i/(pts.length-1);
+ const Y=v=>T+ph*(yMax-v)/(yMax-yMin);
+ let grid='';for(let g=0;g<4;g++){const v=yMax-(yMax-yMin)*g/3,y=Y(v);grid+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="#e8e3d9" stroke-width="1"/><text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="9" fill="#777d73">${v.toFixed(1)}</text>`}
+ const area=`M ${X(0).toFixed(1)} ${(H-B).toFixed(1)} `+pts.map((p,i)=>`L ${X(i).toFixed(1)} ${Y(p.value).toFixed(1)}`).join(' ')+` L ${X(pts.length-1).toFixed(1)} ${(H-B).toFixed(1)} Z`;
+ const line=pts.map((p,i)=>`${i?'L':'M'} ${X(i).toFixed(1)} ${Y(p.value).toFixed(1)}`).join(' ');
+ const idx=new Set([0,pts.length-1]);if(pts.length>2)idx.add(Math.floor((pts.length-1)/2));
+ const xl=[...idx].map(i=>`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9" fill="#777d73">${pts[i].date.slice(5)}</text>`).join('');
+ const dots=pts.map((p,i)=>{const hi=i===maxIdx||(i===minIdx&&minIdx!==maxIdx);const lbl=hi?`<text x="${X(i).toFixed(1)}" y="${(Y(p.value)-8).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="600" fill="#30342f">${p.value.toFixed(1)}</text>`:'';return `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.value).toFixed(1)}" r="4" fill="#657c69" stroke="#fffdf9" stroke-width="2"/>${lbl}<circle cx="${X(i).toFixed(1)}" cy="${Y(p.value).toFixed(1)}" r="13" fill="transparent" data-pi="${i}" class="wpt"/>`}).join('');
+ el.innerHTML=`<div class="chart-stats"><span>最高 <b>${max.toFixed(1)}</b></span><span>最低 <b>${min.toFixed(1)}</b></span><span>平均 <b>${avg.toFixed(1)}</b></span><span>共 <b>${pts.length}</b> 次</span></div><svg class="weight-svg" viewBox="0 0 ${W} ${H}">${grid}<path d="${area}" fill="rgba(101,124,105,0.10)"/><path d="${line}" fill="none" stroke="#657c69" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${xl}</svg><div class="chart-info" id="${id}Info">点图表上的圆点查看详情</div><div class="chart-detail">${pts.map(p=>`<div class="drow"><span>${p.date.slice(5)} ${p.time||'--:--'}</span><span>${p.value.toFixed(1)} kg</span></div>`).join('')}</div>`;
+ el.querySelectorAll('.wpt').forEach(c=>c.addEventListener('click',()=>{const p=pts[+c.dataset.pi];const info=$(id+'Info');if(info)info.textContent=p.date+' '+p.time+' · '+p.value.toFixed(1)+' kg'}));
+}
 renderRecent();renderStats();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>

@@ -1,4 +1,4 @@
-const CACHE='life-order-v1';
+const CACHE='life-order-v2';
 const ASSETS=[
   './',
   './index.html',
